@@ -1,0 +1,9 @@
+gunicorn
+pexels-api-py
+flask
+pydub
+google-cloud-aiplatform
+google-cloud-texttospeech
+google-auth
+Pillow
+requests

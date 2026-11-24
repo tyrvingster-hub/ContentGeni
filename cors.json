@@ -1,0 +1,25 @@
+[
+    {
+        // Specifies which origins are allowed to access the resources in the bucket
+        // "*" allows all origins (any domain) to access the bucket.
+        // Use "*" with caution in production environments, as it permits unrestricted access.
+        "origin": ["*"],
+
+        // Specifies the HTTP methods that are allowed when accessing the bucket.
+        // "GET": Allows clients to retrieve objects from the bucket.
+        // "HEAD": Allows clients to retrieve metadata (headers) of objects without downloading the content.
+        // "OPTIONS": Enables preflight requests, typically used in CORS scenarios to check server permissions.
+        "method": ["GET", "HEAD", "OPTIONS"],
+
+        // Specifies which headers the client is allowed to access in the response.
+        // "Content-Type": Allows clients to access the Content-Type header of the response.
+        // This is useful for determining the type of file (e.g., text/html, application/json) returned by the server.
+        "responseHeader": ["Content-Type"],
+
+        // Defines how long the results of a preflight request can be cached by the browser, in seconds.
+        // 3600 seconds (1 hour) means the browser can reuse the preflight response for an hour without re-sending the request.
+        // This helps reduce latency and improves performance for repeated requests.
+        "maxAgeSeconds": 3600
+    }
+
+    ]
