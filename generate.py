@@ -252,6 +252,22 @@ def search_pexel_photos(keyword: str, pexel, total_pages: int = 3, total_images:
         print(f"An unexpected error occurred during search: {e}")
         return None  # Return None for any other unforeseen errors
 
+def Pixabay_search_image(keyword, PIXABAY_API_KEY , per_page=3):
+    """Return the image URL and tags of the top Pixabay hit for a keyword, or (None, None)."""
+    params = {
+        "key": PIXABAY_API_KEY,
+        "q": keyword,
+        "image_type": "photo",
+        "orientation": "horizontal",
+        "safesearch": "true",
+        "per_page": per_page,   # Pixabay accepts 3-200
+    }
+    resp = requests.get("https://pixabay.com/api/", params=params, timeout=10)
+    resp.raise_for_status()
+    hits = resp.json().get("hits", [])
+    if not hits:
+        return None, None
+    return hits[0]["webformatURL"], hits[0]["tags"]
 
 # Defining a function to convert text to speech and save it as an MP3 file with added silence
 def text2speech(text, filename, silence_duration_ms=500):  # 500ms of silence
@@ -316,7 +332,11 @@ def generate_content(keyword, project_id, session_id, bucket_name, session_path,
         f.write(content)
 
     # Step 2: Search for relevant photos on Pexels based on the keyword
-    image_urls = search_pexel_photos(keyword, pexel, total_images=1)
+    #modififed to use Pixabay instead
+    image_urls = Pixabay_search_image(keyword, PIXABAY_API_KEY, total_images = 1 ) 
+    ############
+    #search_pexel_photos(keyword, pexel, total_images=1)
+    ############
     # Fetch the first image from the retrieved URLs
     response = requests.get(image_urls[0])
     # Define the path to save the downloaded image locally
@@ -412,9 +432,11 @@ def main():
     os.environ['GOOGLE_APPLICATION_CREDENTIALS'] = args.json_path
 
     # Define the Pexels API key (replace 'DEFINE IT HERE' with your actual API key)
-    pexel_api_key = 'DEFINE IT HERE'
+    #pexel_api_key = 'DEFINE IT HERE'  # no pexels available at this time
     # Initialize the Pexels API client with the provided API key
-    pexel = Pexels(pexel_api_key)
+    #pexel = Pexels(pexel_api_key)
+
+    PIXABAY_API_KEY = "58818570-638af892ed473d65b21b88e65"
 
     # Call the generate_content function with the parsed arguments and Pexels client
     generate_content(args.keyword,
@@ -422,7 +444,7 @@ def main():
                      args.session_id,
                      args.bucket_name,
                      args.session_path,
-                     pexel)
+                     PIXABAY_API_KEY)
 
 
 # Entry point of the script

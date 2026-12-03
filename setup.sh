@@ -5,7 +5,7 @@
 PROJECT_ID="contentgeni-515718"
 
 # Replace with a descriptive name for the service account to be created
-SERVICE_ACCOUNT_NAME="ContentGeniService"
+SERVICE_ACCOUNT_NAME="content-geni-service"
 
 # Construct the service account email using the project ID and service account name
 SERVICE_ACCOUNT_EMAIL="${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
