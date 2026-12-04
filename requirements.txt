@@ -1,9 +1,10 @@
 gunicorn
-pexels-api-py
 flask
 pydub
+google-cloud-storage
 google-cloud-aiplatform
 google-cloud-texttospeech
+google-cloud-secret-manager
 google-auth
 Pillow
 requests

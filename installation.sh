@@ -5,7 +5,9 @@ sudo apt update
 
 # Install FFmpeg, a multimedia framework used for processing audio and video files
 # FFmpeg is required for handling media operations in some Python libraries (e.g., pydub, moviepy)
-sudo apt install ffmpeg
+if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+    sudo apt install -y ffmpeg
+fi
 
 # Upgrade Python's package manager (pip) to the latest version using Python 3
 # The "-m" flag runs pip as a module to ensure the correct Python version is used

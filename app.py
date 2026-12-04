@@ -131,12 +131,14 @@ def home():
         ]
 
         # Execute the external script as a separate process
-        subprocess.Popen(
-            command,
-            stdout=subprocess.PIPE,  # Capture standard output
-            stderr=subprocess.PIPE,  # Capture standard error
-            text=True  # Handle output as text (not bytes)
-        )
+        # subprocess.Popen(
+        #     command,
+        #     stdout=subprocess.PIPE,  # Capture standard output
+        #     stderr=subprocess.PIPE,  # Capture standard error
+        #     text=True  # Handle output as text (not bytes)
+        # )
+        log = open(os.path.join(session_path, "generate.log"), "w")
+        subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, text=True)
 
         # Render the homepage with the session details after submission
         return render_template('index.html', session_id=session_id, keyword=keyword, bucket_name=bucket_name)
@@ -162,7 +164,8 @@ def content(session_id):
     audio_url = f"https://storage.googleapis.com/{bucket_name}/{session_id}/audio.mp3"
     text_url = f"https://storage.googleapis.com/{bucket_name}/{session_id}/content.txt"
 
-    # Check if the image file exists
+    # Check if the image file exists 
+    #Comment out the false for images being used after pexelsgrep -n "image" templates/index.html
     image_available = check_file_availability(bucket_name, session_id, "image.jpg")
 
     # Check if the audio file exists

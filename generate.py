@@ -108,8 +108,8 @@ def generate_text(prompt,
                   project_id,
                   temperature=1,
                   top_p=0.95,
-                  model_name="gemini-1.5-flash-002",
-                  location="us-central1",
+                  model_name="gemini-3.5-flash", # modified
+                  location="global",
                   stream=True):
     # Configuration dictionary for text generation parameters
     generation_config = {
@@ -252,22 +252,19 @@ def search_pexel_photos(keyword: str, pexel, total_pages: int = 3, total_images:
         print(f"An unexpected error occurred during search: {e}")
         return None  # Return None for any other unforeseen errors
 
-def Pixabay_search_image(keyword, PIXABAY_API_KEY , per_page=3):
-    """Return the image URL and tags of the top Pixabay hit for a keyword, or (None, None)."""
+def pixabay_search_image(keyword, api_key, timeout=10):
     params = {
-        "key": PIXABAY_API_KEY,
+        "key": api_key,
         "q": keyword,
         "image_type": "photo",
         "orientation": "horizontal",
         "safesearch": "true",
-        "per_page": per_page,   # Pixabay accepts 3-200
+        "per_page": 3,  # Pixabay accepts 3-200
     }
-    resp = requests.get("https://pixabay.com/api/", params=params, timeout=10)
+    resp = requests.get("https://pixabay.com/api/", params=params, timeout=timeout)
     resp.raise_for_status()
     hits = resp.json().get("hits", [])
-    if not hits:
-        return None, None
-    return hits[0]["webformatURL"], hits[0]["tags"]
+    return hits[0]["webformatURL"] if hits else None
 
 # Defining a function to convert text to speech and save it as an MP3 file with added silence
 def text2speech(text, filename, silence_duration_ms=500):  # 500ms of silence
@@ -288,7 +285,7 @@ def text2speech(text, filename, silence_duration_ms=500):  # 500ms of silence
     # Define the voice parameters, selecting language and specific voice
     voice = texttospeech.VoiceSelectionParams(
         language_code="en-US",  # Language of the voice
-        name="en-US-Studio-O",  # Specific voice name
+        name="en-US-Chirp3-HD-Kore",  # Specific voice name
     )
 
     # Define the audio configuration, including encoding and speaking rate
@@ -331,19 +328,26 @@ def generate_content(keyword, project_id, session_id, bucket_name, session_path,
     with open(content_path, 'w') as f:
         f.write(content)
 
-    # Step 2: Search for relevant photos on Pexels based on the keyword
-    #modififed to use Pixabay instead
-    image_urls = Pixabay_search_image(keyword, PIXABAY_API_KEY, total_images = 1 ) 
-    ############
-    #search_pexel_photos(keyword, pexel, total_images=1)
-    ############
-    # Fetch the first image from the retrieved URLs
-    response = requests.get(image_urls[0])
-    # Define the path to save the downloaded image locally
-    image_path = os.path.join(session_path, "image.jpg")
-    # Write the image content to the image.jpg file in binary mode
-    with open(image_path, "wb") as file:
-        file.write(response.content)
+    # Step 2: Fetch an image from Pixabay (optional - a failure here must not break text/audio)
+    image_path = None
+    try:
+        with open(os.environ["GOOGLE_APPLICATION_CREDENTIALS"]) as f:
+            pixabay_key = json.load(f).get("PixabayAPI")
+        if not pixabay_key:
+            raise RuntimeError("PIXABAY_API_KEY is not set")
+        image_url = pixabay_search_image(keyword, pixabay_key)
+        if image_url is None:
+            print(f"No Pixabay image found for '{keyword}'")
+        else:
+            response = requests.get(image_url, timeout=20)
+            response.raise_for_status()
+            image_path = os.path.join(session_path, "image.jpg")
+            with open(image_path, "wb") as file:
+                file.write(response.content)
+    except Exception as e:
+        print(f"Image step skipped: {e}")
+        image_path = None
+
 
     # Step 3: Convert the generated text content to speech and save as an MP3 file
     audio_path = os.path.join(session_path, "audio.mp3")
@@ -436,15 +440,13 @@ def main():
     # Initialize the Pexels API client with the provided API key
     #pexel = Pexels(pexel_api_key)
 
-    PIXABAY_API_KEY = "58818570-638af892ed473d65b21b88e65"
-
     # Call the generate_content function with the parsed arguments and Pexels client
     generate_content(args.keyword,
                      args.project_id,
                      args.session_id,
                      args.bucket_name,
                      args.session_path,
-                     PIXABAY_API_KEY)
+                     None)
 
 
 # Entry point of the script
