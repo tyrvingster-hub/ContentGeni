@@ -1,5 +1,5 @@
-# !/bin/bash
-
+#!/bin/bash
+set -e
 # Define variables for deployment
 # VERSION: Specify the version tag for the Docker image (e.g., "v1.0")
 VERSION="v1.0"
